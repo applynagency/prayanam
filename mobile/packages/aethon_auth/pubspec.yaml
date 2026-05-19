@@ -1,0 +1,23 @@
+name: aethon_auth
+description: OTP authentication and session management for Aethon Ride.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  aethon_core:
+    path: ../aethon_core
+  aethon_networking:
+    path: ../aethon_networking
+  aethon_storage:
+    path: ../aethon_storage
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

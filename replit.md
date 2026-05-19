@@ -43,7 +43,8 @@ Full-stack ride-hailing platform — bike taxi, auto, cab, and parcel delivery a
 - **Prisma 7 with pg adapter**: Prisma 7 removed `url` from datasource in schema; must use `prisma.config.ts` + `@prisma/adapter-pg` in `PrismaClient` constructor.
 - **Redis optional**: The `RedisService` has a built-in in-memory fallback (Map-based) so the server boots and functions without Redis running. OTPs, geo-index, and caching all degrade gracefully.
 - **NestJS global prefix `/api`**: All routes are under `/api` to match the reverse-proxy path in `artifact.toml`.
-- **Demo OTP**: In development, OTP is always `123456` and is returned in the response. In production, remove that field and wire a real SMS gateway.
+- **OTP providers**: Set `OTP_PROVIDER=demo|msg91|twilio|firebase`. Demo returns `123456` in development. Production uses Redis-backed OTP with cooldown, retry limits, and device tracking.
+- **Production modules**: Maps, Geo (Redis GEO), Matching engine, Ride FSM, Razorpay payments, FCM push, S3 uploads, BullMQ queues, fraud detection, audit logs, Winston logging.
 - **80% driver share**: Completed rides credit 80% of the actual fare to the driver wallet/earnings.
 
 ## Product
@@ -87,8 +88,14 @@ GET  /api/admin/drivers         — driver list
 GET  /api/analytics/rides       — rides trend (30d)
 GET  /api/analytics/revenue     — revenue trend (12m)
 
-GET  /api/healthz               — health check
-GET  /api/docs                  — Swagger UI (dev only)
+GET  /api/healthz               — liveness check
+GET  /api/readyz                — readiness (DB + Redis)
+POST /api/maps/autocomplete     — Google Places autocomplete
+POST /api/maps/directions       — route + polyline
+POST /api/upload/presign        — S3 presigned upload URL
+POST /api/payments/webhook/razorpay — Razorpay webhook
+POST /api/admin/rides/:id/force-cancel — admin force cancel
+GET  /api/docs                  — Swagger UI
 ```
 
 ## User preferences
@@ -104,6 +111,16 @@ GET  /api/docs                  — Swagger UI (dev only)
 - **Swagger path**: Docs are at `/api/docs`, not `/docs`.
 - **Socket.IO path**: Gateway is at `/api/socket.io` (set via `path` in `@WebSocketGateway`).
 - After schema changes: run `prisma generate` then restart the API server workflow.
+
+## Mobile (Flutter)
+
+Monorepo at `mobile/`:
+
+- `apps/rider_app` — OTP auth, maps, booking, tracking, Razorpay, FCM, S3 uploads
+- `apps/driver_app` — online toggle, ride requests, background GPS (15s heartbeat), KYC uploads
+- `packages/aethon_*` — shared core, networking, sockets, maps, auth, notifications, storage
+
+Setup: see [mobile/README.md](mobile/README.md). Run `flutter create` in each app folder if Android/iOS platform folders are incomplete, then `melos bootstrap`.
 
 ## Pointers
 

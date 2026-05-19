@@ -1,12 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BroadcastDto } from './dto/broadcast.dto';
+import { PushNotificationService } from '../push/push-notification.service';
 
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly push?: PushNotificationService,
+  ) {}
 
   async createNotification(
     userId: string,
@@ -16,9 +20,11 @@ export class NotificationsService {
     data?: any,
   ) {
     try {
-      return this.prisma.notification.create({
+      const notification = await this.prisma.notification.create({
         data: { userId, type, title, body, data },
       });
+      await this.push?.queueNotification(userId, title, body, data);
+      return notification;
     } catch (err) {
       this.logger.error('Failed to create notification:', err.message);
     }

@@ -1,10 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { RidesGateway } from './rides.gateway';
 import { DriversModule } from '../drivers/drivers.module';
 import { AuthModule } from '../auth/auth.module';
+import { GeoModule } from '../geo/geo.module';
 
 @Module({
-  imports: [DriversModule, AuthModule],
+  imports: [DriversModule, forwardRef(() => AuthModule), GeoModule],
   providers: [RidesGateway],
   exports: [RidesGateway],
 })

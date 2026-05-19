@@ -10,4 +10,9 @@ export class SendOtpDto {
   @IsOptional()
   @IsEnum(['RIDER', 'DRIVER'])
   role?: 'RIDER' | 'DRIVER';
+
+  @ApiPropertyOptional({ description: 'Device ID for session tracking' })
+  @IsOptional()
+  @IsString()
+  deviceId?: string;
 }

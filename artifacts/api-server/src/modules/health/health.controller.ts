@@ -14,8 +14,19 @@ export class HealthController {
 
   @Get('healthz')
   @SetMetadata(IS_PUBLIC_KEY, true)
-  @ApiOperation({ summary: 'Health check' })
-  async healthz() {
+  @ApiOperation({ summary: 'Liveness check' })
+  healthz() {
+    return {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      version: '2.0.0',
+    };
+  }
+
+  @Get('readyz')
+  @SetMetadata(IS_PUBLIC_KEY, true)
+  @ApiOperation({ summary: 'Readiness check (DB + Redis)' })
+  async readyz() {
     let dbStatus = 'up';
     let redisStatus = 'up';
 
@@ -31,15 +42,11 @@ export class HealthController {
       redisStatus = 'down';
     }
 
+    const ready = dbStatus === 'up';
     return {
-      status: 'ok',
+      status: ready ? 'ready' : 'not_ready',
       timestamp: new Date().toISOString(),
-      version: '1.0.0',
-      services: {
-        api: 'up',
-        database: dbStatus,
-        redis: redisStatus,
-      },
+      services: { database: dbStatus, redis: redisStatus },
     };
   }
 
@@ -49,9 +56,10 @@ export class HealthController {
   root() {
     return {
       name: 'Aethon Ride API',
-      version: '1.0.0',
+      version: '2.0.0',
       docs: '/api/docs',
       health: '/api/healthz',
+      readiness: '/api/readyz',
     };
   }
 }

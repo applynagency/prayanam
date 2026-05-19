@@ -1,0 +1,21 @@
+name: aethon_mobile
+repository: https://github.com/aethon-ride/mobile
+
+packages:
+  - apps/*
+  - packages/*
+
+command:
+  bootstrap:
+    usePubspecOverrides: true
+
+scripts:
+  analyze:
+    run: melos exec -- flutter analyze
+    description: Run flutter analyze in all packages
+  test:
+    run: melos exec -- flutter test
+    description: Run tests
+  gen:
+    run: melos exec --depends-on=build_runner -- dart run build_runner build --delete-conflicting-outputs
+    description: Run code generation

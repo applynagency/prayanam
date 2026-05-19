@@ -1,17 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
+import { GeoLocationService } from '../geo/geo-location.service';
+import { FraudDetectionService } from '../fraud/fraud-detection.service';
 import { UpdateDriverProfileDto } from './dto/update-driver-profile.dto';
 import { UpdateLocationDto } from './dto/update-location.dto';
 
 @Injectable()
 export class DriversService {
-  private readonly DRIVER_GEO_KEY = 'drivers:geo';
   private readonly DRIVER_STATUS_PREFIX = 'driver:status:';
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly geo: GeoLocationService,
+    private readonly fraud: FraudDetectionService,
   ) {}
 
   async getProfile(userId: string) {
@@ -34,7 +37,6 @@ export class DriversService {
 
     const { name, email, avatar, ...driverData } = dto as any;
 
-    // Update user fields if provided
     if (name || email || avatar) {
       await this.prisma.user.update({
         where: { id: userId },
@@ -52,23 +54,22 @@ export class DriversService {
   async toggleOnline(userId: string) {
     const driver = await this.prisma.driver.findUnique({ where: { userId } });
     if (!driver) throw new NotFoundException('Driver not found');
+    if (driver.isSuspended) throw new BadRequestException('Account suspended');
 
     const newStatus = !driver.isOnline;
-    const updated = await this.prisma.driver.update({
+    await this.prisma.driver.update({
       where: { userId },
       data: { isOnline: newStatus, isAvailable: newStatus },
     });
 
-    // Update Redis availability
     await this.redis.set(
       `${this.DRIVER_STATUS_PREFIX}${driver.id}`,
       JSON.stringify({ isOnline: newStatus, userId }),
       3600,
     );
 
-    // Remove from geo index if going offline
     if (!newStatus) {
-      await this.redis.hdel(this.DRIVER_GEO_KEY, driver.id);
+      await this.geo.removeDriver(driver.id);
     }
 
     return { isOnline: newStatus, message: newStatus ? 'You are now online' : 'You are now offline' };
@@ -78,16 +79,33 @@ export class DriversService {
     const driver = await this.prisma.driver.findUnique({ where: { userId } });
     if (!driver) throw new NotFoundException('Driver not found');
 
-    // Update DB
+    const validation = await this.fraud.validateGpsUpdate(
+      driver.id,
+      dto.latitude,
+      dto.longitude,
+      dto.speed,
+    );
+    if (!validation.valid) {
+      throw new BadRequestException(validation.reason || 'Invalid GPS data');
+    }
+
     await this.prisma.driverLocation.upsert({
       where: { driverId: driver.id },
-      create: { driverId: driver.id, latitude: dto.latitude, longitude: dto.longitude, heading: dto.heading },
-      update: { latitude: dto.latitude, longitude: dto.longitude, heading: dto.heading },
+      create: {
+        driverId: driver.id,
+        latitude: dto.latitude,
+        longitude: dto.longitude,
+        heading: dto.heading,
+      },
+      update: {
+        latitude: dto.latitude,
+        longitude: dto.longitude,
+        heading: dto.heading,
+      },
     });
 
-    // Update Redis geo index (for nearby driver search)
     if (driver.isOnline) {
-      await this.redis.geoAdd(this.DRIVER_GEO_KEY, dto.longitude, dto.latitude, driver.id);
+      await this.geo.recordHeartbeat(driver.id, dto.latitude, dto.longitude, dto.speed);
     }
 
     return { message: 'Location updated' };
@@ -130,7 +148,21 @@ export class DriversService {
   }
 
   async findNearbyDrivers(lat: number, lng: number, rideType: string, radiusKm = 5): Promise<string[]> {
-    return this.redis.geoRadius(this.DRIVER_GEO_KEY, lng, lat, radiusKm);
+    const nearby = await this.geo.findNearbyDrivers(lng, lat, radiusKm);
+    if (!nearby.length) return [];
+
+    const drivers = await this.prisma.driver.findMany({
+      where: {
+        id: { in: nearby },
+        isOnline: true,
+        isAvailable: true,
+        vehicleType: rideType as any,
+        kycStatus: 'VERIFIED',
+        isSuspended: false,
+      },
+      select: { id: true },
+    });
+    return drivers.map((d) => d.id);
   }
 
   async getDriverById(driverId: string) {

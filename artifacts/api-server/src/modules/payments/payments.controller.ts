@@ -1,10 +1,14 @@
-import { Controller, Post, Get, Body, Param, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller, Post, Get, Body, Param, UseGuards, HttpCode, HttpStatus, Req, Headers, SetMetadata,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
+import { Request } from 'express';
 import { PaymentsService } from './payments.service';
 import { InitiatePaymentDto } from './dto/initiate-payment.dto';
 import { VerifyPaymentDto } from './dto/verify-payment.dto';
 import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { CurrentUser } from '../../decorators/current-user.decorator';
+import { IS_PUBLIC_KEY } from '../../guards/jwt-auth.guard';
 
 @ApiTags('Payments')
 @UseGuards(JwtAuthGuard)
@@ -31,5 +35,19 @@ export class PaymentsController {
   @ApiOperation({ summary: 'Get payment details for a ride' })
   getPayment(@Param('rideId') rideId: string) {
     return this.paymentsService.getPaymentByRide(rideId);
+  }
+
+  @Post('webhook/razorpay')
+  @SetMetadata(IS_PUBLIC_KEY, true)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Razorpay webhook (payment.captured, refund.processed)' })
+  @ApiHeader({ name: 'x-razorpay-signature', required: true })
+  handleWebhook(
+    @Req() req: Request & { rawBody?: Buffer },
+    @Headers('x-razorpay-signature') signature: string,
+    @Body() body: any,
+  ) {
+    const rawBody = req.rawBody?.toString() || JSON.stringify(body);
+    return this.paymentsService.handleWebhook(rawBody, signature);
   }
 }

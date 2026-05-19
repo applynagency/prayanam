@@ -92,9 +92,13 @@ model User {
   savedLocations SavedLocation[]
   notifications  Notification[]
   driverProfile  Driver?
+  sessions       Session[]
+  devices        DeviceTracking[]
+  auditLogs      AuditLog[]
 
   @@index([phone])
   @@index([role])
+  @@index([isActive])
 }
 
 model Driver {
@@ -118,9 +122,16 @@ model Driver {
   location      DriverLocation?
   earnings      DriverEarning?
   documents     DriverDocument[]
+  heartbeats    DriverHeartbeat[]
+  fraudReports  FraudReport[]
+  trustScore    Float             @default(100)
+  isSuspended   Boolean           @default(false)
+  suspendReason String?
+  cooldownUntil DateTime?
 
   @@index([isOnline, isAvailable])
   @@index([kycStatus])
+  @@index([isSuspended])
 }
 
 model DriverLocation {
@@ -132,6 +143,8 @@ model DriverLocation {
   updatedAt DateTime @updatedAt
 
   driver Driver @relation(fields: [driverId], references: [id])
+
+  @@index([driverId])
 }
 
 model DriverEarning {
@@ -186,6 +199,7 @@ model Ride {
   rider      User            @relation("RiderRides", fields: [riderId], references: [id])
   driver     Driver?         @relation("DriverRides", fields: [driverId], references: [id])
   statusLogs RideStatusLog[]
+  events     RideEvent[]
   payment    Payment?
   rating     Rating?
   complaint  Complaint?
@@ -194,6 +208,7 @@ model Ride {
   @@index([driverId])
   @@index([status])
   @@index([createdAt])
+  @@index([status, createdAt])
 }
 
 model RideStatusLog {
@@ -247,12 +262,17 @@ model Payment {
   gatewayOrderId   String?
   gatewayPaymentId String?
   gatewaySignature String?
+  idempotencyKey   String?           @unique
+  refundId         String?
+  refundedAt       DateTime?
+  metadata         Json?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
   ride Ride @relation(fields: [rideId], references: [id])
 
   @@index([status])
+  @@index([gatewayOrderId])
 }
 
 model Rating {
@@ -341,5 +361,119 @@ model AdminSetting {
   id        String   @id @default(uuid())
   key       String   @unique
   value     String
+  city      String?
   updatedAt DateTime @updatedAt
+
+  @@index([city])
+}
+
+model Session {
+  id               String    @id @default(uuid())
+  userId           String
+  deviceId         String?
+  refreshTokenHash String
+  ipAddress        String?
+  userAgent        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deviceId])
+  @@index([expiresAt])
+}
+
+model DeviceTracking {
+  id        String   @id @default(uuid())
+  userId    String
+  deviceId  String
+  platform  String?
+  fcmToken  String?
+  lastSeenAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+}
+
+model DriverHeartbeat {
+  id         String   @id @default(uuid())
+  driverId   String
+  latitude   Float
+  longitude  Float
+  speed      Float?
+  recordedAt DateTime @default(now())
+
+  driver Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId, recordedAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String?
+  entityId  String?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model FraudReport {
+  id        String   @id @default(uuid())
+  driverId  String
+  type      String
+  severity  String   @default("MEDIUM")
+  metadata  Json?
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  resolvedAt DateTime?
+
+  driver Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId])
+  @@index([resolved])
+}
+
+model RideEvent {
+  id        String   @id @default(uuid())
+  rideId    String
+  event     String
+  payload   Json?
+  createdAt DateTime @default(now())
+
+  ride Ride @relation(fields: [rideId], references: [id], onDelete: Cascade)
+
+  @@index([rideId])
+  @@index([event])
+}
+
+model PushNotificationLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  title     String
+  body      String
+  topic     String?
+  status    String   @default("PENDING")
+  fcmMessageId String?
+  error     String?
+  retries   Int      @default(0)
+  createdAt DateTime @default(now())
+  sentAt    DateTime?
+
+  @@index([userId])
+  @@index([status])
 }

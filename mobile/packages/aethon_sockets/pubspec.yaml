@@ -1,0 +1,22 @@
+name: aethon_sockets
+description: Production Socket.IO client with reconnect and event recovery.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.5.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  socket_io_client: ^3.0.2
+  flutter_riverpod: ^2.6.1
+  aethon_core:
+    path: ../aethon_core
+  aethon_storage:
+    path: ../aethon_storage
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

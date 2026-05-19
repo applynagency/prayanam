@@ -1,0 +1,41 @@
+name: driver_app
+description: Aethon Ride — Driver mobile app with background GPS
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+  responsive_framework: ^1.5.1
+  image_picker: ^1.1.2
+  flutter_background_service: ^5.0.12
+  workmanager: ^0.5.2
+  wakelock_plus: ^1.2.10
+  aethon_core:
+    path: ../../packages/aethon_core
+  aethon_storage:
+    path: ../../packages/aethon_storage
+  aethon_networking:
+    path: ../../packages/aethon_networking
+  aethon_auth:
+    path: ../../packages/aethon_auth
+  aethon_sockets:
+    path: ../../packages/aethon_sockets
+  aethon_maps:
+    path: ../../packages/aethon_maps
+  aethon_notifications:
+    path: ../../packages/aethon_notifications
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
