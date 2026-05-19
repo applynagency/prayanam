@@ -1,0 +1,199 @@
+Build a production-ready frontend for a Rapido-like bike taxi and ride booking platform.
+
+Tech Stack:
+- Next.js 15 (App Router)
+- TypeScript
+- Tailwind CSS
+- Shadcn UI
+- Framer Motion
+- Zustand for state management
+- React Query
+- Lucide Icons
+- Fully responsive mobile-first UI
+
+Project Name:
+Aethon Ride
+
+Theme:
+Modern, premium, minimal, smooth animations, dark/light mode support.
+
+Create the following structure:
+
+Frontend Apps:
+1. Rider App (mobile responsive web app)
+2. Driver App
+3. Admin Dashboard
+
+==================================================
+GENERAL REQUIREMENTS
+==================================================
+
+- Use clean scalable folder architecture
+- Use reusable components
+- Use dummy/mock API data for now
+- Add loading skeletons
+- Add proper empty states
+- Add responsive layouts
+- Add smooth transitions and micro animations
+- Use modern card designs
+- Use bottom navigation for rider/driver mobile screens
+- Use sidebar for admin dashboard
+- Use Google Maps placeholder component for now
+- Create realistic UI flows
+
+==================================================
+RIDER APP FEATURES
+==================================================
+
+Pages:
+- Splash Screen
+- Login / OTP Screen
+- Home Screen
+- Select Pickup & Drop
+- Ride Type Selection
+- Driver Searching Screen
+- Ride Tracking Screen
+- Ride Completed Screen
+- Wallet Screen
+- Ride History
+- User Profile
+- Notifications
+- Saved Locations
+
+Home Screen Requirements:
+- Search destination input
+- Current location card
+- Recent rides
+- Promo banner
+- Ride categories:
+  - Bike
+  - Auto
+  - Cab
+  - Parcel
+
+Ride Selection:
+- Fare estimate cards
+- ETA
+- Vehicle image placeholders
+- Payment method selector
+
+Ride Tracking:
+- Live driver card
+- Driver photo placeholder
+- Call button
+- SOS button
+- Trip progress
+- Live map placeholder
+
+==================================================
+DRIVER APP FEATURES
+==================================================
+
+Pages:
+- Driver Login
+- Online/Offline Dashboard
+- Incoming Ride Request
+- Ride Navigation
+- Earnings Dashboard
+- Ride History
+- Driver Wallet
+- Ratings & Reviews
+- Profile & KYC
+
+Driver Dashboard:
+- Toggle online/offline
+- Daily earnings
+- Active ride status
+- Ride request popup
+- Incentives section
+
+==================================================
+ADMIN DASHBOARD FEATURES
+==================================================
+
+Sidebar Menu:
+- Dashboard
+- Riders
+- Drivers
+- Active Rides
+- Payments
+- Analytics
+- Complaints
+- Coupons
+- Notifications
+- Settings
+
+Dashboard Widgets:
+- Total rides
+- Revenue
+- Active drivers
+- Online users
+- Heatmap placeholder
+- Ride analytics charts
+
+Tables:
+- Drivers table
+- Users table
+- Ride records
+- Payment history
+
+==================================================
+DESIGN REQUIREMENTS
+==================================================
+
+- Use premium UI inspiration similar to:
+  - Rapido
+  - Uber
+  - Ola
+  - Linear
+  - Stripe
+
+- Add:
+  - Glassmorphism cards
+  - Soft shadows
+  - Rounded 2xl corners
+  - Smooth hover effects
+  - Elegant typography
+  - Gradient hero sections
+
+==================================================
+FOLDER STRUCTURE
+==================================================
+
+Create scalable architecture like:
+
+/app
+/components
+/features
+/hooks
+/lib
+/store
+/types
+/services
+/mock-data
+
+==================================================
+EXTRA REQUIREMENTS
+==================================================
+
+- Add protected route middleware structure
+- Add auth state management
+- Add API service layer
+- Add reusable modal system
+- Add reusable toast notifications
+- Add theme provider
+- Add clean code comments
+
+==================================================
+IMPORTANT
+==================================================
+
+- Generate FULL frontend code
+- Create all pages
+- Create reusable components
+- Use realistic mock data
+- Ensure app runs without backend
+- Make UI look startup-investor-demo ready
+- Do not skip any screens
+- Use best practices
+- Create polished UI with animations

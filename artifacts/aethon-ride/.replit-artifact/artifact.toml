@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Aethon Ride"
+version = "1.0.0"
+id = "artifacts/aethon-ride"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22338
+
+[services.development]
+run = "pnpm --filter @workspace/aethon-ride run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aethon-ride", "run", "build" ]
+publicDir = "artifacts/aethon-ride/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22338"
+BASE_PATH = "/"
