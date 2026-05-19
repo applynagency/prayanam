@@ -1,0 +1,304 @@
+Now implement the COMPLETE backend architecture for the Aethon Ride platform.
+
+IMPORTANT:
+- Build production-grade scalable backend
+- Use clean architecture
+- Use modular monolith approach
+- Backend must support:
+  - Rider App
+  - Driver App
+  - Admin Dashboard
+- Use REAL backend implementation
+- No fake placeholders
+- Generate full working code
+
+==================================================
+TECH STACK
+==================================================
+
+Use:
+- NestJS
+- TypeScript
+- PostgreSQL
+- Prisma ORM
+- Redis
+- Socket.IO
+- JWT Authentication
+- Swagger
+- Docker
+- BullMQ
+- AWS S3 integration structure
+- ConfigModule with .env
+
+==================================================
+PROJECT STRUCTURE
+==================================================
+
+Create scalable architecture:
+
+src/
+  modules/
+    auth/
+    users/
+    drivers/
+    rides/
+    payments/
+    wallets/
+    notifications/
+    admin/
+    analytics/
+    maps/
+    common/
+    sockets/
+    queue/
+  prisma/
+  config/
+  guards/
+  interceptors/
+  filters/
+  decorators/
+  utils/
+
+==================================================
+IMPLEMENT AUTH SYSTEM
+==================================================
+
+Features:
+- Rider login
+- Driver login
+- Admin login
+- OTP authentication flow
+- JWT access token
+- Refresh token
+- Role-based auth
+- Guards
+- Middleware
+- Secure password hashing
+- Token refresh APIs
+
+Roles:
+- RIDER
+- DRIVER
+- ADMIN
+
+Create:
+- AuthController
+- AuthService
+- JWT strategy
+- Role guards
+- DTO validation
+
+==================================================
+DATABASE DESIGN
+==================================================
+
+Create complete Prisma schema with relationships.
+
+Models:
+- User
+- Driver
+- Ride
+- RideStatusLog
+- Wallet
+- Transaction
+- Payment
+- Notification
+- Coupon
+- Complaint
+- Rating
+- SavedLocation
+- Vehicle
+- DriverLocation
+- AdminSetting
+
+Use:
+- UUID ids
+- timestamps
+- enums
+- indexes
+- relations
+- soft delete support
+
+==================================================
+RIDE BOOKING SYSTEM
+==================================================
+
+Implement:
+- Create ride
+- Fare estimation
+- Nearby driver search
+- Driver assignment
+- Ride acceptance
+- Ride rejection
+- Ride cancellation
+- Ride start
+- Ride completion
+- Ride status tracking
+
+Ride statuses:
+- SEARCHING
+- ACCEPTED
+- ARRIVED
+- STARTED
+- COMPLETED
+- CANCELLED
+
+==================================================
+REAL-TIME SOCKET SYSTEM
+==================================================
+
+Implement Socket.IO gateway.
+
+Features:
+- Driver live location updates
+- Real-time ride requests
+- Ride status updates
+- Rider tracking
+- Driver online/offline status
+
+Socket events:
+- driver:online
+- driver:offline
+- driver:location
+- ride:request
+- ride:accepted
+- ride:cancelled
+- ride:started
+- ride:completed
+
+Implement:
+- Rooms
+- Authentication
+- Event broadcasting
+- Reconnection handling
+
+==================================================
+REDIS IMPLEMENTATION
+==================================================
+
+Use Redis for:
+- Driver geo locations
+- Active rides cache
+- OTP cache
+- Rate limiting
+- Real-time availability
+
+Implement geo queries:
+- Find nearby drivers within radius
+- Sort by nearest driver
+
+==================================================
+PAYMENT MODULE
+==================================================
+
+Create architecture for:
+- Razorpay integration
+- PhonePe integration
+- Wallet payments
+- Transaction history
+- Driver earnings
+
+Implement:
+- Payment entities
+- Payment service abstraction
+- Webhook handling structure
+
+==================================================
+NOTIFICATION SYSTEM
+==================================================
+
+Implement:
+- Push notification structure
+- SMS structure
+- In-app notifications
+- Admin broadcasts
+
+Use queue architecture with BullMQ.
+
+==================================================
+ADMIN APIs
+==================================================
+
+Create APIs for:
+- Dashboard stats
+- User management
+- Driver approvals
+- Ride monitoring
+- Complaints management
+- Coupon management
+- Analytics APIs
+
+==================================================
+SWAGGER DOCUMENTATION
+==================================================
+
+Implement:
+- Full Swagger setup
+- API grouping
+- DTO examples
+- Authorization support
+
+==================================================
+ERROR HANDLING
+==================================================
+
+Implement:
+- Global exception filter
+- Validation pipes
+- Response interceptors
+- Proper error responses
+- Logging middleware
+
+==================================================
+DOCKER SETUP
+==================================================
+
+Create:
+- Dockerfile
+- docker-compose.yml
+
+Services:
+- API
+- PostgreSQL
+- Redis
+
+==================================================
+SECURITY
+==================================================
+
+Implement:
+- Helmet
+- CORS
+- Rate limiting
+- DTO validation
+- Secure JWT handling
+- Environment validation
+
+==================================================
+EXTRA REQUIREMENTS
+==================================================
+
+- Use clean coding standards
+- Create reusable services
+- Use repository pattern where needed
+- Add comments for important logic
+- Add seed script
+- Add realistic mock seed data
+- Add pagination utilities
+- Add API response helpers
+
+==================================================
+IMPORTANT
+==================================================
+
+- Generate COMPLETE backend code
+- Ensure backend runs successfully
+- No incomplete implementations
+- Create all DTOs
+- Create all controllers/services/modules
+- Create Prisma migrations
+- Create Socket gateways
+- Create Redis integration
+- Create environment setup
+- Create scalable production architecture
+- Make it startup production ready
